@@ -32,14 +32,23 @@ DisplayTouchIface::Info generate_info()
 {
     dev_lcd_touch_i2c_config_t *config = nullptr;
     auto ret = esp_board_manager_get_device_config(ESP_BOARD_DEVICE_NAME_LCD_TOUCH, reinterpret_cast<void **>(&config));
-    BROOKESIA_CHECK_ESP_ERR_RETURN(ret, {}, "Failed to get LCD touch config");
-    BROOKESIA_CHECK_NULL_RETURN(config, {}, "Failed to get LCD touch config");
+    
+    uint16_t x_max = 320;
+    uint16_t y_max = 240;
+    DisplayTouchIface::OperationMode operation_mode = DisplayTouchIface::OperationMode::Polling;
+
+    if (ret == ESP_OK && config) {
+        if (config->touch_config.x_max > 0) x_max = config->touch_config.x_max;
+        if (config->touch_config.y_max > 0) y_max = config->touch_config.y_max;
+        if (GPIO_IS_VALID_GPIO(config->touch_config.int_gpio_num)) {
+            operation_mode = DisplayTouchIface::OperationMode::Interrupt;
+        }
+    }
 
     return DisplayTouchIface::Info {
-        .x_max = config->touch_config.x_max,
-        .y_max = config->touch_config.y_max,
-        .operation_mode = GPIO_IS_VALID_GPIO(config->touch_config.int_gpio_num) ?
-        DisplayTouchIface::OperationMode::Interrupt : DisplayTouchIface::OperationMode::Polling,
+        .x_max = x_max,
+        .y_max = y_max,
+        .operation_mode = operation_mode,
     };
 }
 } // namespace

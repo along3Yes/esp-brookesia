@@ -57,6 +57,14 @@ public:
     bool native_notify_flush_finished();
 
     /**
+     * @brief Set the target FPS of the emote graphics engine dynamically.
+     *
+     * @param fps Target frames per second.
+     * @return `true` on success, or `false` otherwise.
+     */
+    bool set_fps(uint32_t fps);
+
+    /**
      * @brief Get the process-wide singleton instance.
      *
      * @return Reference to the singleton emote service.

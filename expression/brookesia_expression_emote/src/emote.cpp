@@ -19,6 +19,8 @@ namespace esp_brookesia::expression {
 
 using EmoteHelper = service::helper::ExpressionEmote;
 
+extern "C" esp_err_t gfx_emote_set_fps(gfx_handle_t handle, uint32_t fps);
+
 static bool get_native_source_data(const Emote::AssetSource &source, emote_data_t &native_data);
 static bool get_native_message_event(const std::string &event, std::string &native_event);
 static std::vector<gfx_obj_t *> get_native_objs(void *handle, Emote::GFX_ObjectType type);
@@ -39,6 +41,23 @@ bool Emote::native_notify_flush_finished()
     emote_notify_flush_finished(get_native_handle(native_handle_));
 
     return true;
+}
+
+bool Emote::set_fps(uint32_t fps)
+{
+    if (!native_handle_) {
+        return false;
+    }
+
+    emote_handle_t native = get_native_handle(native_handle_);
+    if (native->gfx_handle) {
+        esp_err_t ret = gfx_emote_set_fps(native->gfx_handle, fps);
+        if (ret == ESP_OK) {
+            config_.fps = fps;
+            return true;
+        }
+    }
+    return false;
 }
 
 bool Emote::on_init()

@@ -91,6 +91,10 @@ bool AudioCodecRecorderImpl::open()
         .channel = info.channels,
         .sample_rate = info.sample_rate,
     };
+    sample_info.channel_mask = 0;
+    for (uint8_t ch = 0; ch < info.channels; ch++) {
+        sample_info.channel_mask |= ESP_CODEC_DEV_MAKE_CHANNEL_MASK(ch);
+    }
 #pragma GCC diagnostic pop
     auto ret = esp_codec_dev_open(get_codec_handle(handles_), &sample_info);
     BROOKESIA_CHECK_FALSE_RETURN(ret == ESP_CODEC_DEV_OK, false, "Failed to open recorder: %1%", ret);

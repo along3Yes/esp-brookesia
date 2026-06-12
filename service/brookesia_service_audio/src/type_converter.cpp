@@ -134,8 +134,11 @@ av_processor_afe_config_t TypeConverter::convert(
 
     if (config.vad.has_value()) {
 #if !AV_PROCESSOR_AFE_USE_CUSTOM
-        afe_config.algo_mask |= AV_PROCESSOR_AFE_FLAG_AEC_ENABLE |
-                                AV_PROCESSOR_AFE_FLAG_NS_ENABLE |
+        // 【AEC 路线 A/B 切换线索】
+        // 路线 A（当前）：关闭 AV_PROCESSOR_AFE_FLAG_AEC_ENABLE 算法以降低 CPU 算力负载，彻底根治 WDT 看门狗复位。
+        // 路线 B（若要重新调优 AEC）：只需在下方 algo_mask 中额外按位或（|）上 AV_PROCESSOR_AFE_FLAG_AEC_ENABLE 即可。
+        // 注意：开启 AEC 算法时，main.cpp 中订阅 RecorderDataReady 的 aec_ref_slot 会自动发挥作用，把 slot2 (硬件 ref) 映射到 slot3。
+        afe_config.algo_mask |= AV_PROCESSOR_AFE_FLAG_NS_ENABLE |
                                 AV_PROCESSOR_AFE_FLAG_VAD_ENABLE |
                                 AV_PROCESSOR_AFE_FLAG_AGC_ENABLE;
 #else
